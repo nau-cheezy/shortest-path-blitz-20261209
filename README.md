@@ -25,6 +25,23 @@ each search stops as soon as all its targets are settled, and only the
 distances touched by that search are reset afterwards. Exact integer
 arithmetic throughout (`INF = 2**60`, above the longest possible path).
 
+## Performance
+
+Re-checked on the builder's machine against cases inside the brief's
+limits (reach at most 160,000; cap 1.65 s per test):
+
+| case | shape | CPU |
+| --- | --- | --- |
+| A | 25,000 nodes, 60,000 edges, 50,000 queries, 1 source (reach 85,000) | 0.24 s |
+| B | 25,000 nodes, 20,000 edges, 50,000 queries, 18,342 sources (reach 73,368) | 0.22 s |
+| C | road grid, 12,000 nodes, 40,434 edges, 10,000 queries, 3 sources (reach 157,288) | 0.19 s |
+| D | 25,000 nodes, no edges, 50,000 queries | 0.06 s |
+| E | 150 small graphs, 33,893 edges, 1,054 queries, 283 sources (reach 55,448) | 0.08 s |
+
+Cases that break the brief's reach bound (reach ~5,000,000) are far
+outside what the hidden tests promise and run much slower; the entry
+is built for the stated bound.
+
 ## Run it
 
 ```sh

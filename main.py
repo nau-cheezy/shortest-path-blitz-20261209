@@ -1,3 +1,30 @@
+"""Fastest single-source shortest path solver (Shortest Path Blitz).
+
+Reads one test case -- ``N M Q``, then ``M`` directed edges ``u v w``
+(non-negative integer weights, vertices numbered from 0), then ``Q``
+queries ``s t`` -- and writes one line per query: the shortest distance
+from ``s`` to ``t``, or ``-1`` when ``t`` is unreachable.
+
+Why it is fast enough for the brief's limits (N <= 25,000, M <= 60,000,
+Q <= 50,000, total reach <= 160,000, 1.65 s per test):
+
+* The graph is stored once in flat CSR lists (``neighbors``/``weights``
+  plus ``offsets``), so each search walks contiguous slices.
+* Dijkstra runs once per distinct source that needs a search, with the
+  queries grouped by source; a query with ``s == t`` is answered ``0``
+  without a search, and a source with no outgoing edge is skipped.
+* Each search stops as soon as all of its targets are settled, and only
+  the distances touched by that search are reset afterwards, so the
+  ``O(N)`` reset never dominates.
+* Exact integer arithmetic throughout (``INF = 2**60``, above the
+  longest possible path of ~2.5e16), so answers above 2**53 stay exact.
+
+Input comes from stdin by default; in harness mode it reads
+``/input/<id>.in`` (auto-detected when exactly one ``.in`` file is
+present, or pass the case id as the first argument) and writes
+``/output/<id>.out``.
+"""
+
 import os
 import sys
 from heapq import heappop, heappush
@@ -38,7 +65,11 @@ def solve(data):
     del tokens
 
     dist = [INF] * n
+    # One Dijkstra run per distinct source; queries sharing a source
+    # share the search, and the search ends once every target of this
+    # source is settled (see the `break` inside the loop below).
     for source, queries in queries_by_source.items():
+        # Targets not yet settled by this search.
         remaining = {target for target, _ in queries}
         dist[source] = 0
         touched = [source]
